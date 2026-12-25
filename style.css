@@ -108,6 +108,9 @@ textarea { resize: vertical }
 .choose legend { margin-bottom: 5px }
 .choose label { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer }
 .choose input[type=radio] { width: 18px; min-height: 18px; accent-color: var(--green); flex: none }
+.choose input[type=checkbox] { width: 18px; min-height: 18px; accent-color: var(--green); flex: none }
+.selection { margin: 2px 0 13px }
+.practice-list { max-height: 380px; overflow: auto; padding: 2px 3px }
 .answer-box { background: var(--pale); padding: 13px 16px; border-radius: 12px; margin: 12px 0 18px }
 .answer-box p:last-child { margin-bottom: 0 }
 dialog { border: 1px solid var(--line); background: var(--white); color: var(--ink); border-radius: 18px; width: min(460px, calc(100% - 28px)); padding: 22px }
@@ -118,7 +121,7 @@ dialog::backdrop { background: #1e302497 }
 @media (max-width: 720px) {
   .shell { width: calc(100% - 28px) }
   .top-inner { min-height: 66px }
-  .nav { gap: 19px; margin-bottom: 17px }
+  .nav { justify-content: space-between; gap: 5px; margin-bottom: 17px }
   .nav a { font-size: 14px; padding-top: 13px }
   .hero { padding: 25px 19px; min-height: 208px; border-radius: 18px }
   .art { right: -34px; top: 22px; scale: .65; transform-origin: top right; opacity: .48 }

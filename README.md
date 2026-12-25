@@ -7,6 +7,7 @@
 ## 部署
 
 1. 给本网站使用独立的 Supabase 项目。在项目的 SQL Editor 运行 [schema.sql](supabase/schema.sql) 一次。它会创建仅所属账号可读写的数据表和私有题图存储。
+   再运行 [practice_sets.sql](supabase/practice_sets.sql) 一次，以保存家庭专项练习。
 2. 在 Supabase 的 Authentication 下新建家庭共用的邮箱和密码账号。确认账号的邮箱，并在认证设置里关闭开放注册。
 3. 在 [config.js](config.js) 填入项目 URL 和项目的 publishable key。这两个值用于浏览器访问。管理员密钥和家庭密码应保存在各自的管理界面。
 4. GitHub Pages 从 `main` 的根目录发布。部署后退出登录检查公开示例，再登录测试录题、跨设备同步和上传照片。

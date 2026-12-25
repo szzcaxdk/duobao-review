@@ -31,9 +31,17 @@ function checked(response) {
 
 export function demoStore(initial) {
   let items = initial.map(withDefaults);
+  let practices = [];
   const photos = new Map();
   return {
     list: async () => items,
+    listPractices: async () => practices,
+    savePractice: async (practice, previous) => {
+      const saved = { ...practice, revision: previous ? previous.revision + 1 : 0 };
+      practices = [...practices.filter(row => row.id !== saved.id), saved];
+      return saved;
+    },
+    removePractice: async practice => { practices = practices.filter(row => row.id !== practice.id); },
     save: async (item, previous) => {
       if (previous && !items.some(row => row.id === previous.id && row.revision === previous.revision)) {
         throw new Error("这道题已更新，请刷新后重试");
@@ -56,16 +64,33 @@ export function demoStore(initial) {
 export function cloudStore(db, userId) {
   const table = () => db.from("cards");
   const bucket = () => db.storage.from("question-photos");
+  const practices = () => db.from("practice_sets");
+  async function listOwned(collection) {
+    const rows = [];
+    const size = 500;
+    for (let offset = 0; ; offset += size) {
+      const batch = checked(await collection().select("*").eq("owner", userId).order("id").range(offset, offset + size - 1));
+      rows.push(...batch);
+      if (batch.length < size) return rows;
+    }
+  }
   return {
     initialize: async items => checked(await db.rpc("initialize_notebook", { examples: items })),
-    list: async () => {
-      const rows = [];
-      const size = 500;
-      for (let offset = 0; ; offset += size) {
-        const batch = checked(await table().select("*").eq("owner", userId).order("id").range(offset, offset + size - 1));
-        rows.push(...batch);
-        if (batch.length < size) return rows;
-      }
+    list: () => listOwned(table),
+    listPractices: () => listOwned(practices),
+    savePractice: async (practice, previous) => {
+      const query = previous
+        ? practices().update({ ...practice, revision: previous.revision + 1 }).eq("id", previous.id)
+          .eq("owner", userId).eq("revision", previous.revision)
+        : practices().insert({ ...practice, owner: userId });
+      const row = checked(await query.select().maybeSingle());
+      if (!row) throw new Error("这份练习已在另一台设备上更新，请返回后重试");
+      return row;
+    },
+    removePractice: async practice => {
+      const row = checked(await practices().delete().eq("id", practice.id).eq("owner", userId)
+        .eq("revision", practice.revision).select("id").maybeSingle());
+      if (!row) throw new Error("这份练习已在另一台设备上更新，请返回后重试");
     },
     save: async (item, previous) => {
       const query = previous

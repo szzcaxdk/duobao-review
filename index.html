@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>多宝复习室</title>
   <link rel="icon" href="./icon.svg">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=practice-1">
 </head>
 <body>
   <header class="topbar">
@@ -20,6 +20,7 @@
     <nav aria-label="主要功能" class="nav">
       <a href="#today" data-page="today">今日复习</a>
       <a href="#book" data-page="book">错题本</a>
+      <a href="#practice" data-page="practice">专项练习</a>
       <a href="#parent" data-page="parent">家长批改 <span id="pending" hidden></span></a>
     </nav>
     <div id="notice" role="status" hidden></div>
@@ -30,6 +31,6 @@
   <dialog id="modal" aria-labelledby="modal-title"></dialog>
   <footer class="shell"><span>多宝复习室</span><span id="footer-status"></span></footer>
   <script src="./config.js"></script>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=practice-1"></script>
 </body>
 </html>
