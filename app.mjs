@@ -444,7 +444,8 @@ function openDialog(title, body) {
 
 function account() {
   if (state.user) {
-    openDialog("家庭账号", `<p class="keep-lines">${safe(state.user.email)}</p>${button("退出登录", "signout", "outline")}`);
+    openDialog("家庭账号", `<p class="keep-lines">${safe(state.user.email)}</p>
+      <div class="toolbar">${button("修改密码", "password", "soft")}${button("退出登录", "signout", "outline")}</div>`);
   } else if (configured) {
     openDialog("家庭登录", `<p class="muted">使用家庭共用的邮箱和密码。</p>
       <form id="login-form"><label class="field">邮箱<input name="email" type="email" autocomplete="username" required></label>
@@ -485,6 +486,36 @@ async function signIn(form) {
   await useSession(data.session);
 }
 
+function passwordForm() {
+  modal.close();
+  openDialog("修改家庭密码", `<p class="muted">改密码后，各设备需要重新登录。</p>
+    <form id="password-form">
+      <label class="field">当前密码<input name="current" type="password" autocomplete="current-password" required></label>
+      <label class="field">新密码<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+      <label class="field">确认新密码<input name="confirm" type="password" autocomplete="new-password" minlength="12" required></label>
+      <button class="primary" type="submit">保存新密码</button><p class="error form-error" role="alert" hidden></p>
+    </form>`);
+}
+
+async function changePassword(form) {
+  const data = new FormData(form);
+  const current = String(data.get("current"));
+  const password = String(data.get("password"));
+  if (password !== data.get("confirm")) throw new Error("两次输入的新密码不一致。");
+  if (password === current) throw new Error("请换一个新密码。");
+  const email = state.user?.email;
+  if (!email) throw new Error("请重新登录后再试。");
+  const db = await client();
+  const signIn = await db.auth.signInWithPassword({ email, password: current });
+  if (signIn.error) throw new Error(signIn.error.code === "invalid_credentials" ? "当前密码不正确。" : message(signIn.error));
+  const update = await db.auth.updateUser({ password });
+  if (update.error) throw update.error;
+  const signOut = await db.auth.signOut({ scope: "global" });
+  if (!signOut.error) await useSession(null);
+  if (modal.open) modal.close();
+  notice(signOut.error ? "密码已更改。请退出后用新密码登录。" : "密码已更改。请用新密码登录。");
+}
+
 const quickPages = new Set(["review", "detail", "edit", "mark", "new"]);
 document.addEventListener("click", async event => {
   const control = event.target.closest("[data-action]");
@@ -493,6 +524,7 @@ document.addEventListener("click", async event => {
   if (quickPages.has(action)) { go(action, id); return; }
   if (action === "filter") { state.subject = id; render(); return; }
   if (action === "close") { modal.close(); return; }
+  if (action === "password") { passwordForm(); return; }
   if (action === "clear-photo") {
     photoSelection++;
     routePhoto.processing = false;
@@ -539,7 +571,8 @@ document.addEventListener("submit", event => {
   const form = event.target;
   const actions = {
     "edit-form": () => saveCard(form), "review-form": () => review(form),
-    "mark-form": () => mark(form, event.submitter?.value), "login-form": () => signIn(form)
+    "mark-form": () => mark(form, event.submitter?.value), "login-form": () => signIn(form),
+    "password-form": () => changePassword(form)
   };
   if (!Object.hasOwn(actions, form.id)) return;
   event.preventDefault();
