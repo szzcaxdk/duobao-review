@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
+  <meta name="referrer" content="no-referrer">
+  <title>多宝复习室</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="#today"><img src="./icon.svg" width="42" height="42" alt=""><span>多宝复习室<small>语文 · 数学</small></span></a>
+      <button type="button" class="outline" id="account">家庭登录</button>
+    </div>
+  </header>
+  <main class="shell">
+    <nav aria-label="主要功能" class="nav">
+      <a href="#today" data-page="today">今日复习</a>
+      <a href="#book" data-page="book">错题本</a>
+      <a href="#parent" data-page="parent">家长批改 <span id="pending" hidden></span></a>
+    </nav>
+    <div id="notice" role="status" hidden></div>
+    <p id="demo-status" class="demo-status" hidden>示例模式。体验中的改动会在刷新后清除。</p>
+    <div id="content"></div>
+    <noscript>请开启 JavaScript 后使用多宝复习室。</noscript>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <footer class="shell"><span>多宝复习室</span><span id="footer-status"></span></footer>
+  <script src="./config.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
